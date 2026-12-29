@@ -1,0 +1,6 @@
+{
+  "name": "ClearCalc",
+  "description": "A clean, comfortable standard calculator built for everyone.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

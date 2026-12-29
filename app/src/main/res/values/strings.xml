@@ -1,0 +1,88 @@
+<resources>
+    <string name="app_name">ClearCalc</string>
+
+    <!-- Accessibility & Top Bar -->
+    <string name="cd_history_button">Open calculation history</string>
+    <string name="cd_settings_button">Open comfort and appearance settings</string>
+    <string name="cd_copy_result">Copy result</string>
+    <string name="cd_backspace">Delete last character</string>
+    <string name="cd_undo">Undo last action</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_clear_history">Clear all history</string>
+    <string name="cd_equals">Equals</string>
+    <string name="cd_clear_all">Clear all</string>
+    <string name="cd_parentheses">Parentheses</string>
+    <string name="cd_percent">Percent</string>
+    <string name="cd_divide">Divide</string>
+    <string name="cd_multiply">Multiply</string>
+    <string name="cd_subtract">Subtract</string>
+    <string name="cd_add">Add</string>
+    <string name="cd_toggle_sign">Toggle positive or negative sign</string>
+    <string name="cd_decimal">Decimal point</string>
+    <string name="cd_memory_clear">Clear memory</string>
+    <string name="cd_memory_recall">Recall memory</string>
+    <string name="cd_memory_add">Add to memory</string>
+    <string name="cd_memory_subtract">Subtract from memory</string>
+
+    <!-- Display Feedback -->
+    <string name="copied_to_clipboard">Copied</string>
+    <string name="nothing_to_copy">Enter a number first</string>
+    <string name="error_divide_by_zero">Can\u2019t divide by zero</string>
+    <string name="error_overflow">Number is too large</string>
+    <string name="error_invalid">Check expression</string>
+    <string name="error_syntax">Incomplete expression</string>
+    <string name="memory_indicator">M</string>
+    <string name="memory_saved">Saved to memory</string>
+    <string name="memory_cleared">Memory cleared</string>
+    <string name="tap_to_copy_hint">Tap result to copy</string>
+
+    <!-- History Sheet / Pane -->
+    <string name="history_title">History</string>
+    <string name="history_empty_title">No calculations yet</string>
+    <string name="history_empty_subtitle">Your solved equations appear here so you can reuse or copy them anytime.</string>
+    <string name="history_clear">Clear</string>
+    <string name="history_clear_confirm_title">Clear history?</string>
+    <string name="history_clear_confirm_body">All saved calculations on this device will be removed.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_clear_all">Clear all</string>
+    <string name="history_item_reused">Loaded into calculator</string>
+    <string name="history_count_format">%1$d saved</string>
+    <string name="today_label">Today</string>
+    <string name="earlier_label">Earlier</string>
+
+    <!-- Settings Sheet -->
+    <string name="settings_title">Comfort Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_high_contrast">High Contrast</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_desc">Match your device wallpaper colors</string>
+
+    <string name="settings_section_ergonomics">Touch &amp; Readability</string>
+    <string name="settings_haptic">Haptic feedback</string>
+    <string name="settings_haptic_desc">Gentle vibration on every key press</string>
+    <string name="settings_large_keys">Comfortable large keys</string>
+    <string name="settings_large_keys_desc">Bigger digits and labels for easier reading</string>
+    <string name="settings_memory_row">Show memory buttons</string>
+    <string name="settings_memory_row_desc">Display MC, MR, M+, M\u2212 above the keypad</string>
+    <string name="settings_keep_screen_on">Keep screen awake</string>
+    <string name="settings_keep_screen_on_desc">Helpful while shopping, cooking, or studying</string>
+
+    <string name="settings_section_numbers">Number Format</string>
+    <string name="format_us">1,234.56</string>
+    <string name="format_space">1 234.56</string>
+    <string name="format_eu">1.234,56</string>
+    <string name="format_plain">1234.56</string>
+    <string name="settings_precision_label">Decimal places</string>
+    <string name="precision_auto">Auto</string>
+    <string name="precision_2">2</string>
+    <string name="precision_4">4</string>
+    <string name="precision_8">8</string>
+
+    <string name="settings_section_about">About ClearCalc</string>
+    <string name="about_description">A simple, private, offline standard calculator designed to feel calm and comfortable for everyone. Zero ads, zero tracking, zero permissions.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_github_note">Ready for open-source APK releases</string>
+</resources>
