@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.SoundEffectConstants
+import android.view.View
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -12,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,10 +33,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -54,22 +58,54 @@ enum class KeyKind {
     EQUALS
 }
 
+private val DigitShape = RoundedCornerShape(20.dp)
+private val OperatorShape = RoundedCornerShape(22.dp)
+private val EqualsShape = RoundedCornerShape(24.dp)
+private val MemoryShape = RoundedCornerShape(14.dp)
+
+private val KeyPressSpring = spring<Float>(
+    dampingRatio = Spring.DampingRatioMediumBouncy,
+    stiffness = Spring.StiffnessHigh
+)
+
+fun performKeyFeedback(
+    view: View,
+    hapticEnabled: Boolean,
+    soundEnabled: Boolean,
+    isStrong: Boolean = false
+) {
+    if (soundEnabled) {
+        view.playSoundEffect(SoundEffectConstants.CLICK)
+    }
+    if (hapticEnabled) {
+        val constant = if (isStrong && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            HapticFeedbackConstants.CONFIRM
+        } else {
+            HapticFeedbackConstants.KEYBOARD_TAP
+        }
+        view.performHapticFeedback(constant, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
+    }
+}
+
 @Composable
 fun MemoryBar(
     hasMemory: Boolean,
     hapticEnabled: Boolean,
+    soundEnabled: Boolean,
     onMemoryAction: (MemoryAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalCalculatorPalette.current
-    val haptic = LocalHapticFeedback.current
+    val view = LocalView.current
 
-    val items = listOf(
-        Triple("MC", R.string.cd_memory_clear, MemoryAction.CLEAR) to "key_mc",
-        Triple("MR", R.string.cd_memory_recall, MemoryAction.RECALL) to "key_mr",
-        Triple("M+", R.string.cd_memory_add, MemoryAction.ADD) to "key_m_plus",
-        Triple("M\u2212", R.string.cd_memory_subtract, MemoryAction.SUBTRACT) to "key_m_minus"
-    )
+    val items = remember {
+        listOf(
+            Triple("MC", R.string.cd_memory_clear, MemoryAction.CLEAR) to "key_mc",
+            Triple("MR", R.string.cd_memory_recall, MemoryAction.RECALL) to "key_mr",
+            Triple("M+", R.string.cd_memory_add, MemoryAction.ADD) to "key_m_plus",
+            Triple("M\u2212", R.string.cd_memory_subtract, MemoryAction.SUBTRACT) to "key_m_minus"
+        )
+    }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -82,16 +118,17 @@ fun MemoryBar(
                 MemoryAction.ADD, MemoryAction.SUBTRACT -> true
             }
             val cd = stringResource(cdRes)
-            Surface(
-                onClick = {
-                    if (hapticEnabled) {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
+            val onPress = remember(view, hapticEnabled, soundEnabled, onMemoryAction, action) {
+                {
+                    performKeyFeedback(view, hapticEnabled, soundEnabled)
                     onMemoryAction(action)
-                },
+                }
+            }
+            Surface(
+                onClick = onPress,
                 enabled = enabled,
-                shape = RoundedCornerShape(14.dp),
-                color = if (enabled) palette.functionBg.copy(alpha = 0.7f) else palette.functionBg.copy(alpha = 0.28f),
+                shape = MemoryShape,
+                color = if (enabled) palette.functionBg.copy(alpha = 0.72f) else palette.functionBg.copy(alpha = 0.28f),
                 border = if (palette.isHighContrast) BorderStroke(1.dp, palette.keyBorder) else null,
                 modifier = Modifier
                     .weight(1f)
@@ -120,6 +157,7 @@ fun CalculatorKeypad(
     decimalSymbol: String,
     largeKeys: Boolean,
     hapticEnabled: Boolean,
+    soundEnabled: Boolean,
     compactHeight: Boolean,
     onDigit: (Char) -> Unit,
     onDecimal: () -> Unit,
@@ -131,24 +169,24 @@ fun CalculatorKeypad(
     onEquals: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val gap = if (compactHeight) 8.dp else 10.dp
+    val gap = if (compactHeight) 7.dp else 9.dp
     val digitSize = when {
-        compactHeight && largeKeys -> 26.sp
-        compactHeight -> 22.sp
-        largeKeys -> 34.sp
-        else -> 28.sp
+        compactHeight && largeKeys -> 24.sp
+        compactHeight -> 21.sp
+        largeKeys -> 31.sp
+        else -> 26.sp
     }
     val operatorSize = when {
-        compactHeight && largeKeys -> 28.sp
-        compactHeight -> 24.sp
-        largeKeys -> 36.sp
-        else -> 30.sp
+        compactHeight && largeKeys -> 26.sp
+        compactHeight -> 22.sp
+        largeKeys -> 33.sp
+        else -> 28.sp
     }
     val functionSize = when {
-        compactHeight && largeKeys -> 21.sp
-        compactHeight -> 18.sp
-        largeKeys -> 25.sp
-        else -> 21.sp
+        compactHeight && largeKeys -> 20.sp
+        compactHeight -> 17.sp
+        largeKeys -> 23.sp
+        else -> 20.sp
     }
 
     val cdClear = stringResource(R.string.cd_clear_all)
@@ -161,6 +199,13 @@ fun CalculatorKeypad(
     val cdToggleSign = stringResource(R.string.cd_toggle_sign)
     val cdDecimal = stringResource(R.string.cd_decimal)
     val cdEquals = stringResource(R.string.cd_equals)
+
+    // Pre-remember operator and digit lambdas to eliminate allocations on recomposition
+    val onDivide = remember(onOperator) { { onOperator(CalculatorEngine.DIVIDE) } }
+    val onMultiply = remember(onOperator) { { onOperator(CalculatorEngine.MULTIPLY) } }
+    val onSubtract = remember(onOperator) { { onOperator(CalculatorEngine.MINUS) } }
+    val onAdd = remember(onOperator) { { onOperator(CalculatorEngine.PLUS) } }
+    val onZero = remember(onDigit) { { onDigit('0') } }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -180,6 +225,7 @@ fun CalculatorKeypad(
                 contentDesc = cdClear,
                 testTag = "key_ac",
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onClick = onClearAll,
                 modifier = Modifier
                     .weight(1f)
@@ -192,6 +238,7 @@ fun CalculatorKeypad(
                 contentDesc = cdParen,
                 testTag = "key_paren",
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onClick = onParenthesis,
                 modifier = Modifier
                     .weight(1f)
@@ -204,6 +251,7 @@ fun CalculatorKeypad(
                 contentDesc = cdPercent,
                 testTag = "key_percent",
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onClick = onPercent,
                 modifier = Modifier
                     .weight(1f)
@@ -216,7 +264,8 @@ fun CalculatorKeypad(
                 contentDesc = cdDivide,
                 testTag = "key_div",
                 hapticEnabled = hapticEnabled,
-                onClick = { onOperator(CalculatorEngine.DIVIDE) },
+                soundEnabled = soundEnabled,
+                onClick = onDivide,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -231,9 +280,10 @@ fun CalculatorKeypad(
             horizontalArrangement = Arrangement.spacedBy(gap)
         ) {
             DigitRow(
-                digits = listOf('7', '8', '9'),
+                digits = Row789,
                 fontSize = digitSize,
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onDigit = onDigit
             )
             CalcKeyButton(
@@ -243,7 +293,8 @@ fun CalculatorKeypad(
                 contentDesc = cdMultiply,
                 testTag = "key_mul",
                 hapticEnabled = hapticEnabled,
-                onClick = { onOperator(CalculatorEngine.MULTIPLY) },
+                soundEnabled = soundEnabled,
+                onClick = onMultiply,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -258,9 +309,10 @@ fun CalculatorKeypad(
             horizontalArrangement = Arrangement.spacedBy(gap)
         ) {
             DigitRow(
-                digits = listOf('4', '5', '6'),
+                digits = Row456,
                 fontSize = digitSize,
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onDigit = onDigit
             )
             CalcKeyButton(
@@ -270,7 +322,8 @@ fun CalculatorKeypad(
                 contentDesc = cdSubtract,
                 testTag = "key_sub",
                 hapticEnabled = hapticEnabled,
-                onClick = { onOperator(CalculatorEngine.MINUS) },
+                soundEnabled = soundEnabled,
+                onClick = onSubtract,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -285,9 +338,10 @@ fun CalculatorKeypad(
             horizontalArrangement = Arrangement.spacedBy(gap)
         ) {
             DigitRow(
-                digits = listOf('1', '2', '3'),
+                digits = Row123,
                 fontSize = digitSize,
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onDigit = onDigit
             )
             CalcKeyButton(
@@ -297,7 +351,8 @@ fun CalculatorKeypad(
                 contentDesc = cdAdd,
                 testTag = "key_add",
                 hapticEnabled = hapticEnabled,
-                onClick = { onOperator(CalculatorEngine.PLUS) },
+                soundEnabled = soundEnabled,
+                onClick = onAdd,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -318,6 +373,7 @@ fun CalculatorKeypad(
                 contentDesc = cdToggleSign,
                 testTag = "key_sign",
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onClick = onToggleSign,
                 modifier = Modifier
                     .weight(1f)
@@ -330,7 +386,8 @@ fun CalculatorKeypad(
                 contentDesc = "0",
                 testTag = "key_0",
                 hapticEnabled = hapticEnabled,
-                onClick = { onDigit('0') },
+                soundEnabled = soundEnabled,
+                onClick = onZero,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -342,6 +399,7 @@ fun CalculatorKeypad(
                 contentDesc = cdDecimal,
                 testTag = "key_dot",
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onClick = onDecimal,
                 modifier = Modifier
                     .weight(1f)
@@ -354,6 +412,7 @@ fun CalculatorKeypad(
                 contentDesc = cdEquals,
                 testTag = "key_eq",
                 hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
                 onClick = onEquals,
                 modifier = Modifier
                     .weight(1f)
@@ -363,22 +422,31 @@ fun CalculatorKeypad(
     }
 }
 
+private val Row789 = listOf('7', '8', '9')
+private val Row456 = listOf('4', '5', '6')
+private val Row123 = listOf('1', '2', '3')
+
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.DigitRow(
+private fun RowScope.DigitRow(
     digits: List<Char>,
     fontSize: TextUnit,
     hapticEnabled: Boolean,
+    soundEnabled: Boolean,
     onDigit: (Char) -> Unit
 ) {
     digits.forEach { d ->
+        val label = remember(d) { d.toString() }
+        val tag = remember(d) { "key_$d" }
+        val clickAction = remember(onDigit, d) { { onDigit(d) } }
         CalcKeyButton(
-            label = d.toString(),
+            label = label,
             kind = KeyKind.DIGIT,
             fontSize = fontSize,
-            contentDesc = d.toString(),
-            testTag = "key_$d",
+            contentDesc = label,
+            testTag = tag,
             hapticEnabled = hapticEnabled,
-            onClick = { onDigit(d) },
+            soundEnabled = soundEnabled,
+            onClick = clickAction,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
@@ -395,60 +463,64 @@ fun CalcKeyButton(
     contentDesc: String,
     testTag: String,
     hapticEnabled: Boolean,
+    soundEnabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null
 ) {
     val palette = LocalCalculatorPalette.current
-    val haptic = LocalHapticFeedback.current
+    val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val scale by animateFloatAsState(
+    val scaleState = animateFloatAsState(
         targetValue = if (isPressed) 0.94f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessHigh
-        ),
+        animationSpec = KeyPressSpring,
         label = "key_scale"
     )
 
     val containerColor: Color
     val contentColor: Color
     val borderStroke: BorderStroke?
-    val shape = if (kind == KeyKind.EQUALS) {
-        RoundedCornerShape(26.dp)
-    } else if (kind == KeyKind.OPERATOR) {
-        RoundedCornerShape(24.dp)
-    } else {
-        RoundedCornerShape(22.dp)
+    val shape = when (kind) {
+        KeyKind.EQUALS -> EqualsShape
+        KeyKind.OPERATOR -> OperatorShape
+        else -> DigitShape
     }
 
     when (kind) {
         KeyKind.DIGIT -> {
             containerColor = palette.digitBg
             contentColor = palette.digitInk
-            borderStroke = BorderStroke(palette.keyBorderWidth, palette.keyBorder)
+            borderStroke = remember(palette.keyBorderWidth, palette.keyBorder) {
+                BorderStroke(palette.keyBorderWidth, palette.keyBorder)
+            }
         }
         KeyKind.FUNCTION -> {
             containerColor = palette.functionBg
             contentColor = palette.functionInk
             borderStroke = if (palette.isHighContrast) {
-                BorderStroke(palette.keyBorderWidth, palette.keyBorder)
+                remember(palette.keyBorderWidth, palette.keyBorder) {
+                    BorderStroke(palette.keyBorderWidth, palette.keyBorder)
+                }
             } else null
         }
         KeyKind.CLEAR -> {
             containerColor = palette.clearBg
             contentColor = palette.clearInk
             borderStroke = if (palette.isHighContrast) {
-                BorderStroke(palette.keyBorderWidth, palette.errorInk)
+                remember(palette.keyBorderWidth, palette.errorInk) {
+                    BorderStroke(palette.keyBorderWidth, palette.errorInk)
+                }
             } else null
         }
         KeyKind.OPERATOR -> {
             containerColor = palette.operatorBg
             contentColor = palette.operatorInk
             borderStroke = if (palette.isHighContrast) {
-                BorderStroke(palette.keyBorderWidth, palette.operatorInk)
+                remember(palette.keyBorderWidth, palette.operatorInk) {
+                    BorderStroke(palette.keyBorderWidth, palette.operatorInk)
+                }
             } else null
         }
         KeyKind.EQUALS -> {
@@ -456,6 +528,32 @@ fun CalcKeyButton(
             contentColor = palette.equalsInk
             borderStroke = null
         }
+    }
+
+    val handleClick = remember(view, hapticEnabled, soundEnabled, kind, onClick) {
+        {
+            performKeyFeedback(
+                view = view,
+                hapticEnabled = hapticEnabled,
+                soundEnabled = soundEnabled,
+                isStrong = kind == KeyKind.EQUALS
+            )
+            onClick()
+        }
+    }
+
+    val handleLongClick = remember(view, hapticEnabled, soundEnabled, onLongClick) {
+        if (onLongClick != null) {
+            {
+                performKeyFeedback(
+                    view = view,
+                    hapticEnabled = hapticEnabled,
+                    soundEnabled = soundEnabled,
+                    isStrong = true
+                )
+                onLongClick()
+            }
+        } else null
     }
 
     Surface(
@@ -467,30 +565,17 @@ fun CalcKeyButton(
         shadowElevation = if (kind == KeyKind.EQUALS && !palette.isHighContrast) 2.dp else 0.dp,
         modifier = modifier
             .heightIn(min = 48.dp)
-            .scale(scale)
+            .graphicsLayer {
+                val s = scaleState.value
+                scaleX = s
+                scaleY = s
+            }
             .clip(shape)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true),
-                onClick = {
-                    if (hapticEnabled) {
-                        val feedback = if (kind == KeyKind.EQUALS) {
-                            HapticFeedbackType.LongPress
-                        } else {
-                            HapticFeedbackType.TextHandleMove
-                        }
-                        haptic.performHapticFeedback(feedback)
-                    }
-                    onClick()
-                },
-                onLongClick = if (onLongClick != null) {
-                    {
-                        if (hapticEnabled) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        }
-                        onLongClick()
-                    }
-                } else null
+                onClick = handleClick,
+                onLongClick = handleLongClick
             )
             .semantics { contentDescription = contentDesc }
             .testTag(testTag)
@@ -506,8 +591,7 @@ fun CalcKeyButton(
                 fontFamily = SpaceGroteskFontFamily,
                 fontWeight = when (kind) {
                     KeyKind.EQUALS, KeyKind.OPERATOR, KeyKind.CLEAR -> FontWeight.SemiBold
-                    KeyKind.FUNCTION -> FontWeight.Medium
-                    KeyKind.DIGIT -> FontWeight.Medium
+                    KeyKind.FUNCTION, KeyKind.DIGIT -> FontWeight.Medium
                 },
                 fontSize = fontSize,
                 maxLines = 1,

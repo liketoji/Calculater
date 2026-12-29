@@ -62,13 +62,25 @@
 
     <string name="settings_section_ergonomics">Touch &amp; Readability</string>
     <string name="settings_haptic">Haptic feedback</string>
-    <string name="settings_haptic_desc">Gentle vibration on every key press</string>
+    <string name="settings_haptic_desc">Crisp vibration on every key press</string>
+    <string name="settings_sound">Button click sound</string>
+    <string name="settings_sound_desc">Subtle system click sound on key press</string>
     <string name="settings_large_keys">Comfortable large keys</string>
     <string name="settings_large_keys_desc">Bigger digits and labels for easier reading</string>
     <string name="settings_memory_row">Show memory buttons</string>
     <string name="settings_memory_row_desc">Display MC, MR, M+, M\u2212 above the keypad</string>
     <string name="settings_keep_screen_on">Keep screen awake</string>
     <string name="settings_keep_screen_on_desc">Helpful while shopping, cooking, or studying</string>
+
+    <string name="settings_section_reachability">One-Handed Reach</string>
+    <string name="handedness_left">Left</string>
+    <string name="handedness_centered">Centered</string>
+    <string name="handedness_right">Right</string>
+    <string name="handedness_toast_left">Left-handed mode</string>
+    <string name="handedness_toast_centered">Centered (both hands)</string>
+    <string name="handedness_toast_right">Right-handed mode</string>
+    <string name="cd_handedness_toggle">Switch one-handed layout mode</string>
+    <string name="backspace_hint_clear">Long-press to clear</string>
 
     <string name="settings_section_numbers">Number Format</string>
     <string name="format_us">1,234.56</string>

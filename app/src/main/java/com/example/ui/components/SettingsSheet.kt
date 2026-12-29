@@ -47,6 +47,7 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.domain.CalculatorPreferences
 import com.example.domain.DecimalPrecision
+import com.example.domain.HandednessMode
 import com.example.domain.NumberFormatStyle
 import com.example.domain.ThemeMode
 import com.example.ui.theme.LocalCalculatorPalette
@@ -58,7 +59,9 @@ fun SettingsSheetContent(
     onClose: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onHandednessChange: (HandednessMode) -> Unit,
     onHapticChange: (Boolean) -> Unit,
+    onSoundChange: (Boolean) -> Unit,
     onLargeKeysChange: (Boolean) -> Unit,
     onMemoryRowChange: (Boolean) -> Unit,
     onKeepScreenOnChange: (Boolean) -> Unit,
@@ -167,6 +170,43 @@ fun SettingsSheetContent(
         HorizontalDivider(color = palette.keyBorder)
         Spacer(modifier = Modifier.height(18.dp))
 
+        // Section: One-Handed Reach
+        SettingsSectionHeader(text = stringResource(R.string.settings_section_reachability))
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PillOptionButton(
+                label = stringResource(R.string.handedness_left),
+                selected = preferences.handednessMode == HandednessMode.LEFT_HANDED,
+                useMonoNumbers = false,
+                onClick = { onHandednessChange(HandednessMode.LEFT_HANDED) },
+                testTag = "handedness_left",
+                modifier = Modifier.weight(1f)
+            )
+            PillOptionButton(
+                label = stringResource(R.string.handedness_centered),
+                selected = preferences.handednessMode == HandednessMode.CENTERED,
+                useMonoNumbers = false,
+                onClick = { onHandednessChange(HandednessMode.CENTERED) },
+                testTag = "handedness_centered",
+                modifier = Modifier.weight(1f)
+            )
+            PillOptionButton(
+                label = stringResource(R.string.handedness_right),
+                selected = preferences.handednessMode == HandednessMode.RIGHT_HANDED,
+                useMonoNumbers = false,
+                onClick = { onHandednessChange(HandednessMode.RIGHT_HANDED) },
+                testTag = "handedness_right",
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+        HorizontalDivider(color = palette.keyBorder)
+        Spacer(modifier = Modifier.height(18.dp))
+
         // Section: Ergonomics
         SettingsSectionHeader(text = stringResource(R.string.settings_section_ergonomics))
         Spacer(modifier = Modifier.height(6.dp))
@@ -184,6 +224,13 @@ fun SettingsSheetContent(
             checked = preferences.hapticFeedback,
             onCheckedChange = onHapticChange,
             testTag = "toggle_haptic"
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_sound),
+            subtitle = stringResource(R.string.settings_sound_desc),
+            checked = preferences.soundEffects,
+            onCheckedChange = onSoundChange,
+            testTag = "toggle_sound"
         )
         SettingsToggleRow(
             title = stringResource(R.string.settings_memory_row),

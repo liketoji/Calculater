@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.example.domain.CalculatorPreferences
 import com.example.domain.DecimalPrecision
+import com.example.domain.HandednessMode
 import com.example.domain.HistoryItem
 import com.example.domain.NumberFormatStyle
 import com.example.domain.ThemeMode
@@ -26,9 +27,13 @@ class CalculatorStorage(context: Context) {
                 ?: ThemeMode.SYSTEM,
             useDynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, false),
             hapticFeedback = prefs.getBoolean(KEY_HAPTIC, true),
+            soundEffects = prefs.getBoolean(KEY_SOUND_EFFECTS, true),
             largeKeys = prefs.getBoolean(KEY_LARGE_KEYS, false),
             showMemoryRow = prefs.getBoolean(KEY_SHOW_MEMORY, false),
             keepScreenOn = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false),
+            handednessMode = prefs.getString(KEY_HANDEDNESS_MODE, null)
+                ?.let { name -> HandednessMode.entries.firstOrNull { it.name == name } }
+                ?: HandednessMode.CENTERED,
             numberFormat = prefs.getString(KEY_NUMBER_FORMAT, null)
                 ?.let { name -> NumberFormatStyle.entries.firstOrNull { it.name == name } }
                 ?: NumberFormatStyle.US_COMMA_DOT,
@@ -43,9 +48,11 @@ class CalculatorStorage(context: Context) {
             .putString(KEY_THEME_MODE, preferences.themeMode.name)
             .putBoolean(KEY_DYNAMIC_COLOR, preferences.useDynamicColor)
             .putBoolean(KEY_HAPTIC, preferences.hapticFeedback)
+            .putBoolean(KEY_SOUND_EFFECTS, preferences.soundEffects)
             .putBoolean(KEY_LARGE_KEYS, preferences.largeKeys)
             .putBoolean(KEY_SHOW_MEMORY, preferences.showMemoryRow)
             .putBoolean(KEY_KEEP_SCREEN_ON, preferences.keepScreenOn)
+            .putString(KEY_HANDEDNESS_MODE, preferences.handednessMode.name)
             .putString(KEY_NUMBER_FORMAT, preferences.numberFormat.name)
             .putString(KEY_PRECISION, preferences.decimalPrecision.name)
             .apply()
@@ -98,9 +105,11 @@ class CalculatorStorage(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val KEY_HAPTIC = "haptic_feedback"
+        private const val KEY_SOUND_EFFECTS = "sound_effects"
         private const val KEY_LARGE_KEYS = "large_keys"
         private const val KEY_SHOW_MEMORY = "show_memory_row"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_HANDEDNESS_MODE = "handedness_mode"
         private const val KEY_NUMBER_FORMAT = "number_format"
         private const val KEY_PRECISION = "decimal_precision"
         private const val KEY_HISTORY = "history_json"

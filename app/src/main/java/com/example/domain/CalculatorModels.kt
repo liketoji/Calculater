@@ -1,5 +1,6 @@
 package com.example.domain
 
+import androidx.compose.runtime.Immutable
 import java.math.BigDecimal
 
 enum class ThemeMode {
@@ -7,6 +8,12 @@ enum class ThemeMode {
     LIGHT,
     DARK,
     HIGH_CONTRAST
+}
+
+enum class HandednessMode {
+    CENTERED,
+    LEFT_HANDED,
+    RIGHT_HANDED
 }
 
 enum class NumberFormatStyle(
@@ -26,17 +33,21 @@ enum class DecimalPrecision(val maxFractionDigits: Int?) {
     EIGHT(8)
 }
 
+@Immutable
 data class CalculatorPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useDynamicColor: Boolean = false,
     val hapticFeedback: Boolean = true,
+    val soundEffects: Boolean = true,
     val largeKeys: Boolean = false,
     val showMemoryRow: Boolean = false,
     val keepScreenOn: Boolean = false,
+    val handednessMode: HandednessMode = HandednessMode.CENTERED,
     val numberFormat: NumberFormatStyle = NumberFormatStyle.US_COMMA_DOT,
     val decimalPrecision: DecimalPrecision = DecimalPrecision.AUTO
 )
 
+@Immutable
 data class HistoryItem(
     val id: Long,
     val expression: String,
